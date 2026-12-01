@@ -22,6 +22,104 @@ describe('ResizableByteLimitedCache', () => {
     expect(cache.currentBytes).toBe(11);
   });
 
+  it('matches an array model across mixed cache operations', () => {
+    const keys = ['', 'a', '한글', '😺', 'long-key'];
+    const entryLimit = 3;
+    let budget = 33;
+    let seed = 0x412ef9b7;
+    const draw = (size: number) => {
+      seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
+      return (seed >>> 16) % size;
+    };
+    const otherOperations = ['get', 'touch', 'take', 'delete', 'resize', 'clear'] as const;
+    type Value = { id: number; bytes: number };
+    const cleaned: Value[] = [];
+    const actual = new ResizableByteLimitedCache<Value>(
+      budget,
+      (value) => value.bytes,
+      (value) => cleaned.push(value),
+      entryLimit
+    );
+    // Most recent first. Recompute cost from the retained entries after every step.
+    const entries: Array<{ key: string; value: Value }> = [];
+    const cost = (entry: (typeof entries)[number]) =>
+      Math.max(1, entry.key.length * 2 + entry.value.bytes);
+    const total = () => entries.reduce((sum, entry) => sum + cost(entry), 0);
+
+    for (let step = 0; step < 256; step++) {
+      const sampledKey = keys[draw(keys.length)]!;
+      const operation = otherOperations[draw(otherOperations.length + keys.length)] ?? 'set';
+      // Revisit old entries as well as probing arbitrary keys.
+      const key =
+        (operation === 'get' || operation === 'touch') && draw(2) === 0
+          ? (entries.at(-1)?.key ?? sampledKey)
+          : sampledKey;
+      const context = `step ${step}, ${operation}, key ${JSON.stringify(key)}`;
+      const index = entries.findIndex((entry) => entry.key === key);
+      const remove = () => (index < 0 ? undefined : entries.splice(index, 1)[0]);
+      const expectedCleanup: Value[] = [];
+
+      switch (operation) {
+        case 'set': {
+          const value = { id: step, bytes: draw(35) };
+          const incoming = { key, value };
+          const fits = cost(incoming) <= budget;
+          if (fits) {
+            const replaced = remove();
+            if (replaced) expectedCleanup.push(replaced.value);
+            entries.unshift(incoming);
+          } else {
+            expectedCleanup.push(value);
+          }
+          expect(actual.set(key, value), context).toBe(fits);
+          break;
+        }
+        case 'get':
+        case 'touch': {
+          const accessed = remove();
+          if (accessed) entries.unshift(accessed);
+          if (operation === 'get') expect(actual.get(key), context).toBe(accessed?.value);
+          else actual.touch(key);
+          break;
+        }
+        case 'take':
+          expect(actual.take(key), context).toBe(remove()?.value);
+          break;
+        case 'delete': {
+          const deleted = remove();
+          if (deleted) expectedCleanup.push(deleted.value);
+          expect(actual.delete(key), context).toBe(deleted !== undefined);
+          break;
+        }
+        case 'resize':
+          budget = draw(64);
+          actual.resize(budget);
+          break;
+        case 'clear':
+          expectedCleanup.push(
+            ...entries
+              .splice(0)
+              .reverse()
+              .map(({ value }) => value)
+          );
+          actual.clear();
+          break;
+      }
+
+      while (entries.length > entryLimit || total() > budget) {
+        expectedCleanup.push(entries.pop()!.value);
+      }
+      expect(cleaned.splice(0), context).toEqual(expectedCleanup);
+      expect(actual.maxBytes, context).toBe(budget);
+      expect(actual.currentBytes, context).toBe(total());
+      expect(actual.size, context).toBe(entries.length);
+      expect(
+        keys.filter((candidate) => actual.has(candidate)),
+        context
+      ).toEqual(keys.filter((candidate) => entries.some((entry) => entry.key === candidate)));
+    }
+  });
+
   it.each(['get', 'touch'] as const)(
     'promotes entries with %s before byte-limit eviction',
     (access) => {
