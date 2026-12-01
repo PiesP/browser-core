@@ -9,9 +9,9 @@ const runtimeMetadataSha = '256ce8406d153f7d07045baad8ee1496bf6b7769';
 const helper = '"$RUNNER_TEMP/trusted-helper/scripts/security/osv-workflow.ts"';
 
 describe('security workflow', () => {
-  it('uses the reviewed Semgrep linux/amd64 image for scans and Alpine trust qualification', () => {
+  it('pins the reviewed Semgrep OCI index in both linux/amd64 jobs', () => {
     const image =
-      'image: semgrep/semgrep:1.186.0@sha256:6e1b04340e60e910fbb4ddbf3c857ab0918f064417ad5ac530014ccb3cf8c8f1';
+      'image: semgrep/semgrep:1.187.0@sha256:0c8dfa7aa1ca8c50233ec9110e8cd88d139dedd603d56507493f74c6f4b3e062';
     expect(workflow).toContain(image);
     expect(ci).toContain(image);
   });
