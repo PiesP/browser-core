@@ -90,8 +90,9 @@ export class ByteLimitedCache<V> {
    *
    * If the key already exists its old size is subtracted, the new size is
    * added, and the entry is promoted. Values larger than the entire cache
-   * budget are rejected without disturbing existing entries. After insertion
-   * any remaining excess bytes are evicted from the LRU end.
+   * budget are rejected without disturbing existing entries. The cache evicts
+   * least-recently-used entries to make room, then inserts the new entry before
+   * notifying eviction callbacks.
    *
    * @param key - The key
    * @param value - The value to cache
