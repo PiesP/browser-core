@@ -10,6 +10,10 @@ interface MergedAbortController extends MergedAbortSignal {
 function createMergedAbortController(signals: readonly AbortSignal[]): MergedAbortController {
   const controller = new AbortController();
   const listeningSignals = new Set<AbortSignal>();
+  let initiatingSignal =
+    signals.length > 1 && typeof AbortSignal.any === 'function'
+      ? AbortSignal.any([...signals])
+      : undefined;
 
   const cleanup = (): void => {
     controller.signal.removeEventListener('abort', cleanup);
@@ -17,10 +21,15 @@ function createMergedAbortController(signals: readonly AbortSignal[]): MergedAbo
       signal.removeEventListener('abort', onAbort);
     }
     listeningSignals.clear();
+    initiatingSignal = undefined;
   };
 
   const onAbort = (): void => {
-    // Find the first aborted signal and use its reason
+    // The native dependent signal records the reason before source listeners run.
+    if (initiatingSignal?.aborted) {
+      controller.abort(initiatingSignal.reason);
+      return;
+    }
     for (const sig of signals) {
       if (sig.aborted) {
         controller.abort(sig.reason);

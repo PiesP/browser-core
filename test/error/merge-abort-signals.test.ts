@@ -4,6 +4,23 @@ import {
   mergeAbortSignalsWithCleanup,
 } from '../../src/error/merge-abort-signals.js';
 
+it.each([mergeAbortSignals, mergeAbortSignalsWithCleanup])(
+  '%p preserves the initiating reason when an earlier listener aborts another input',
+  (merge) => {
+    const secondary = new AbortController();
+    const initiating = new AbortController();
+    const firstReason = new DOMException('deadline reached', 'TimeoutError');
+    const laterReason = new DOMException('released', 'AbortError');
+    initiating.signal.addEventListener('abort', () => secondary.abort(laterReason), { once: true });
+    const { signal } = merge([secondary.signal, initiating.signal]);
+
+    initiating.abort(firstReason);
+
+    expect(secondary.signal.reason).toBe(laterReason);
+    expect(signal.reason).toBe(firstReason);
+  }
+);
+
 describe('mergeAbortSignals', () => {
   it('resolves when no signals are provided', () => {
     const controller = mergeAbortSignals([]);
@@ -131,6 +148,7 @@ describe('mergeAbortSignalsWithCleanup', () => {
     merged.cleanup();
     merged.cleanup();
 
+    sources[0]!.abort('operation already finished');
     expect(merged.signal.aborted).toBe(false);
     for (const { add, remove } of listenerSpies) {
       expect(add).toHaveBeenCalledOnce();
@@ -149,5 +167,21 @@ describe('mergeAbortSignalsWithCleanup', () => {
 
     expect(addListener).toHaveBeenCalledOnce();
     expect(removeListener).toHaveBeenCalledOnce();
+  });
+
+  it('forwards ordinary cancellation on hosts without native signal composition', () => {
+    vi.stubGlobal('AbortSignal', {});
+    try {
+      const first = new AbortController();
+      const second = new AbortController();
+      const merged = mergeAbortSignalsWithCleanup([first.signal, second.signal]);
+      const reason = new DOMException('cancelled', 'AbortError');
+
+      second.abort(reason);
+
+      expect(merged.signal.reason).toBe(reason);
+    } finally {
+      vi.unstubAllGlobals();
+    }
   });
 });
