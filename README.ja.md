@@ -47,7 +47,7 @@ for the maintained English contributor contract.
 Node.js は [`.node-version`](./.node-version)、pnpm は [`package.json`](./package.json)、Vite+ は [`pnpm-workspace.yaml`](./pnpm-workspace.yaml) でバージョンを選択します。
 
 ```bash
-vp install --frozen-lockfile -- --no-runtime
+pnpm install --frozen-lockfile --no-runtime
 vp run check
 vp run test
 vp run verify
