@@ -47,7 +47,7 @@ for the maintained English contributor contract.
 Node.js 버전은 [`.node-version`](./.node-version), pnpm 버전은 [`package.json`](./package.json), Vite+ 버전은 [`pnpm-workspace.yaml`](./pnpm-workspace.yaml)에 정의되어 있습니다.
 
 ```bash
-vp install --frozen-lockfile -- --no-runtime
+pnpm install --frozen-lockfile --no-runtime
 vp run check
 vp run test
 vp run verify

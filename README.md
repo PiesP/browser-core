@@ -87,10 +87,11 @@ Install the selected [Vite+ release](./pnpm-workspace.yaml) using the
 [official environment guide](https://viteplus.dev/guide/env). Vite+ selects Node
 from [`.node-version`](./.node-version) and pnpm from the
 [`packageManager` field](./package.json); the exact Vite+ version is in the
-workspace catalog. Start from a clean checkout with:
+workspace catalog. Use the pnpm shim from that Vite+ environment to install
+from a clean checkout:
 
 ```bash
-vp install --frozen-lockfile -- --no-runtime
+pnpm install --frozen-lockfile --no-runtime
 vp run check
 vp run test
 vp run verify

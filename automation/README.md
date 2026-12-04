@@ -96,8 +96,9 @@ and coverage entries with the selected toolchain; the upstream package identity
 is still used by ambient test types. Do not accept generated release-age
 exemptions, broad peer-policy relaxations, install hooks or competing runtime/hook
 ownership. Keep the `.node-version` and `packageManager` authorities coherent.
-Finish with a frozen `vp install`, `vp run verify`, the supported CI runtime
-matrix and affected consumer acceptance. The standalone paired-updater recovery service is retired.
+Finish with the project's frozen install entry, `vp run verify`, the supported
+CI runtime matrix and affected consumer acceptance. For standalone Core, use
+`pnpm install --frozen-lockfile --no-runtime` from the Vite+-prepared shell. The standalone paired-updater recovery service is retired.
 
 The managed Vite alias reports the selected Vite+ version, while its package
 metadata records the bundled Vite version. Strict peer validation stays enabled.
@@ -147,6 +148,9 @@ it runs `vp install --frozen-lockfile -- --no-runtime`; pnpm still enforces the
 workspace's strict peers, engines, build approvals, release age and source
 policies. The Action accepts no executable commands, paths, references, URLs or
 secrets as inputs.
+Core's standalone contributor and quality workflows call the configured pnpm
+shim directly with `--frozen-lockfile --no-runtime`. This forwards the frozen
+flags before the package manager inspects the checkout's lock.
 The workspace's `minimumReleaseAge: 1440` applies to pnpm dependency resolution
 during that frozen install. Node is selected separately by `vp env use` through
 setup-vp and requires its own official distribution provenance check.
