@@ -125,12 +125,10 @@ export function detectLocale(options: DetectOptions = {}): Locale {
 
       const navLangs = navigator.languages as readonly string[] | undefined;
       const browserLangs = navLangs ?? (navigator.language ? [navigator.language] : []);
-      if (browserLangs.length > 0) {
-        for (const lang of browserLangs) {
-          if (!lang) continue;
-          const normalized = normalizeLocale(lang);
-          if (normalized) return normalized;
-        }
+      for (const lang of browserLangs) {
+        if (!lang) continue;
+        const normalized = normalizeLocale(lang);
+        if (normalized) return normalized;
       }
       // If navigator.languages was an empty array, fall back to navigator.language
       if (navLangs && navLangs.length === 0 && navigator.language) {
