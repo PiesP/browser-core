@@ -42,7 +42,7 @@ describe('central project setup action', () => {
   it('uses one immutable Vite+ setup owner with the consumer runtime pin', () => {
     expect(nodeVersion.trim()).toMatch(/^\d+\.\d+\.\d+$/);
     expect(action).toContain(
-      'uses: voidzero-dev/setup-vp@cab1ab9eaff52d4857875f4f2c016e36af8f2c76'
+      'uses: voidzero-dev/setup-vp@12ac3887d08942687c0a9b09c59b320aacd7bf11'
     );
     expect(action).toContain('version-file: pnpm-workspace.yaml');
     expect(action).toContain('name: Validate the consumer Vite+ pin');
@@ -120,7 +120,7 @@ describe('central project setup action', () => {
       smoke.indexOf('node .setup-action/automation/scripts/prepare-setup-smoke.mjs')
     );
     expect(bootstrap).toContain(
-      'uses: voidzero-dev/setup-vp@cab1ab9eaff52d4857875f4f2c016e36af8f2c76'
+      'uses: voidzero-dev/setup-vp@12ac3887d08942687c0a9b09c59b320aacd7bf11'
     );
     expect(bootstrap).toContain('version-file: .setup-action/pnpm-workspace.yaml');
     expect(bootstrap).toContain('node-version-file: .setup-action/.node-version');
