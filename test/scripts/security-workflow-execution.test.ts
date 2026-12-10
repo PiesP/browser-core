@@ -29,7 +29,7 @@ type Sandbox = {
 const sandboxes: string[] = [];
 const repositoryRoot = resolve(import.meta.dirname, '../..');
 const trustedSha = 'e80334d25dd4edb18703d63153ef7630daf4d04b';
-const runtimeMetadataSha = '256ce8406d153f7d07045baad8ee1496bf6b7769';
+const runtimeMetadataSha = 'cbff040c314b73d3aa41aa3ae6f1c1daf0387857';
 
 function extractStepRun(name: string): string {
   const lines = workflow.split('\n');
@@ -383,10 +383,13 @@ describe('security summary workflow boundary', () => {
         encoding: 'utf8',
       }).trim()
     ).toBe(runtimeMetadataSha);
-    expect(readFileSync(join(sandbox.workspace, '.node-version'), 'utf8').trim()).toBe('26.13.1');
+    expect(readFileSync(join(sandbox.workspace, '.node-version'), 'utf8').trim()).toBe('26.15.0');
     expect(readFileSync(join(sandbox.workspace, 'pnpm-workspace.yaml'), 'utf8')).toContain(
-      '  vite-plus: 1.6.0'
+      '  vite-plus: 1.9.0'
     );
+    const runtimePackage = readFileSync(join(sandbox.workspace, 'package.json'), 'utf8');
+    const runtimeMetadata: unknown = JSON.parse(runtimePackage);
+    expect(runtimeMetadata).toMatchObject({ packageManager: 'pnpm@12.26.0' });
     const helperPath = join(sandbox.runnerTemp, 'trusted-helper/scripts/security/osv-workflow.ts');
     expect(readFileSync(helperPath)).toEqual(
       execFileSync('git', [
