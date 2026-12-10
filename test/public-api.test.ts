@@ -1,14 +1,15 @@
+import { createRequire } from 'node:module';
+import { fileURLToPath } from 'node:url';
+
 import { describe, expect, it } from 'vite-plus/test';
-import * as core from '../src/index';
-import * as asyncApi from '../src/async/index';
-import * as designApi from '../src/design/index';
-import * as errorApi from '../src/error/index';
-import * as eventsApi from '../src/events/index';
-import * as localeApi from '../src/locale/index';
-import * as loggingApi from '../src/logging/index';
-import * as utilApi from '../src/util/index';
-import * as packagedEventsApi from '@piesp/browser-core/events';
-import * as packagedDesignApi from '@piesp/browser-core/design';
+import * as core from '@piesp/browser-core';
+import * as asyncApi from '@piesp/browser-core/async';
+import * as designApi from '@piesp/browser-core/design';
+import * as errorApi from '@piesp/browser-core/error';
+import * as eventsApi from '@piesp/browser-core/events';
+import * as localeApi from '@piesp/browser-core/locale';
+import * as loggingApi from '@piesp/browser-core/logging';
+import * as utilApi from '@piesp/browser-core/util';
 
 const runtimeSubpathApis = [
   asyncApi,
@@ -58,15 +59,12 @@ describe('user-facing public API', () => {
     expect(asyncApi.sleep).toBe(core.sleep);
     expect(asyncApi.debounce).toBe(core.debounce);
     expect(designApi.DESIGN_FAMILY).toBe(core.DESIGN_FAMILY);
-    expect(packagedDesignApi.DESIGN_FAMILY).toBe(core.DESIGN_FAMILY);
-    expect(packagedDesignApi.QUIET_INSTRUMENTS_TOKENS).toBe(core.QUIET_INSTRUMENTS_TOKENS);
+    expect(designApi.QUIET_INSTRUMENTS_TOKENS).toBe(core.QUIET_INSTRUMENTS_TOKENS);
     expect(errorApi.getErrorMessage).toBe(core.getErrorMessage);
     expect(errorApi.mergeAbortSignals).toBe(core.mergeAbortSignals);
     expect(errorApi.mergeAbortSignalsWithCleanup).toBe(core.mergeAbortSignalsWithCleanup);
     expect(eventsApi.MessageBus).toBe(core.MessageBus);
     expect(eventsApi.createEventEmitter).toBe(core.createEventEmitter);
-    expect(packagedEventsApi.MessageBus).toBe(core.MessageBus);
-    expect(packagedEventsApi.createEventEmitter).toBe(core.createEventEmitter);
     expect(localeApi.formatFileSize).toBe(core.formatFileSize);
     expect(localeApi.isLocale).toBe(core.isLocale);
     expect(localeApi.formatDuration).toBe(core.formatDuration);
@@ -87,10 +85,20 @@ describe('user-facing public API', () => {
   });
 
   it('publishes the events entry point as a resolvable package subpath', () => {
-    const bus = new packagedEventsApi.MessageBus<string>();
+    const bus = new eventsApi.MessageBus<string>();
 
     expect(bus.subscriberCount).toBe(0);
     expect(typeof bus.publishAsync).toBe('function');
+  });
+
+  it.each([
+    ['tokens.css', '../src/design/generated/tokens.css'],
+    ['tokens.json', '../src/design/quiet-instruments.tokens.json'],
+  ])('resolves the %s subpath to its canonical asset', (name, asset) => {
+    const resolve = createRequire(import.meta.url).resolve;
+    expect(resolve(`@piesp/browser-core/design/${name}`)).toBe(
+      fileURLToPath(new URL(asset, import.meta.url))
+    );
   });
 
   it('supports the shared user flow of clamping and presenting a value', () => {

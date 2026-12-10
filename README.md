@@ -4,8 +4,8 @@
 
 Shared TypeScript utilities and design contracts for PiesP browser projects.
 
-This is a private source package. Its package exports point directly to `.ts`
-files and are consumed by TypeScript-aware workspace bundlers through exact-SHA
+This is a private source package. Its [package exports](package.json) expose
+TypeScript entrypoints and design assets. Workspace bundlers consume them through exact-SHA
 `packages/core` gitlinks and `file:` dependencies. It is not published to npm
 and does not provide compiled output for native Node.js consumption.
 
