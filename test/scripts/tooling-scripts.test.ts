@@ -192,7 +192,7 @@ test('pre-runtime setup fixture preserves the consumer manifest and frozen link'
     packageManager: 'pnpm@11.25.0',
     dependencies: { 'setup-smoke-fixture': 'link:./fixture-package' },
   });
-  expect(readFileSync(join(fixture, '.node-version'), 'utf8')).toBe('24.22.3\n');
+  expect(readFileSync(join(fixture, '.node-version'), 'utf8')).toBe('24.24.0\n');
   expect(readFileSync(join(fixture, 'pnpm-lock.yaml'), 'utf8')).toContain(
     'version: link:fixture-package'
   );
@@ -218,8 +218,8 @@ test('setup smoke verifier enforces runtime, install boundary, and fixture value
       { cwd: fixture, encoding: 'utf8' }
     );
 
-  expect(verify('prepared', '24.22.3').status).toBe(0);
-  expect(verify('prepared', '24.22.3', '11.26.0').status).toBe(1);
+  expect(verify('prepared', '24.24.0').status).toBe(0);
+  expect(verify('prepared', '24.24.0', '11.26.0').status).toBe(1);
   expect(verify('prepared', '26.9.0').status).toBe(1);
 
   mkdirSync(join(fixture, 'node_modules/setup-smoke-fixture'), { recursive: true });
@@ -227,9 +227,9 @@ test('setup smoke verifier enforces runtime, install boundary, and fixture value
     join(fixture, 'node_modules/setup-smoke-fixture/index.js'),
     'module.exports = 42;\n'
   );
-  expect(verify('prepared', '24.22.3').status).toBe(1);
-  expect(verify('installed', '24.22.3').status).toBe(0);
-  expect(verify('compatibility', '22.23.5').status).toBe(0);
+  expect(verify('prepared', '24.24.0').status).toBe(1);
+  expect(verify('installed', '24.24.0').status).toBe(0);
+  expect(verify('compatibility', '22.24.0').status).toBe(0);
   expect(verify('compatibility', '22.23.4').status).toBe(1);
   expect(verify('prepared', '24.22.1').status).toBe(1);
   expect(verify('compatibility', '24.22.1').status).toBe(1);
@@ -237,7 +237,7 @@ test('setup smoke verifier enforces runtime, install boundary, and fixture value
     join(fixture, 'node_modules/setup-smoke-fixture/index.js'),
     'module.exports = 41;\n'
   );
-  expect(verify('installed', '24.22.3').status).toBe(1);
+  expect(verify('installed', '24.24.0').status).toBe(1);
 });
 
 describe('design token generator CLI', () => {

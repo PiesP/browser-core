@@ -69,7 +69,7 @@ jobs:
     strategy:
       matrix:
         # Keep the older-runtime compatibility lane distinct from the official pin.
-        node-version: ['22.23.5', manifest]
+        node-version: ['22.24.0', manifest]
     steps:
       - name: Prepare remediated Node trust
         uses: PiesP/browser-core/automation/actions/prepare-node-trust@381b4ca733494cf069212cd0d16458389a83c623
@@ -138,7 +138,7 @@ jobs:
       - name: Setup the explicit compatibility runtime without reinstalling
         uses: ./.setup-action/automation/actions/setup-project
         with:
-          node-version: '22.23.5'
+          node-version: '22.24.0'
           install-dependencies: 'false'
       - name: Verify the compatibility override and unchanged consumer files
         run: |
