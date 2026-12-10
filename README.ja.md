@@ -4,8 +4,9 @@
 
 PiesP のブラウザプロジェクトで共有する TypeScript ユーティリティとデザイン契約です。
 
-これは非公開のソースパッケージです。パッケージの exports は `.ts` ファイルを直接参照し、
-TypeScript を処理できるワークスペースのバンドラーが、SHA を固定した `packages/core` gitlink と
+これは非公開のソースパッケージです。[パッケージの exports](package.json) は
+TypeScript のエントリーポイントとデザインアセットを公開します。
+ワークスペースのバンドラーは、SHA を固定した `packages/core` gitlink と
 `file:` 依存関係を通じて利用します。npm には公開せず、ネイティブ Node.js で使用できる
 コンパイル済み出力も提供しません。
 
