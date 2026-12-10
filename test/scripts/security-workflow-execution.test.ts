@@ -29,7 +29,7 @@ type Sandbox = {
 const sandboxes: string[] = [];
 const repositoryRoot = resolve(import.meta.dirname, '../..');
 const trustedSha = 'e80334d25dd4edb18703d63153ef7630daf4d04b';
-const runtimeMetadataSha = 'cbff040c314b73d3aa41aa3ae6f1c1daf0387857';
+const runtimeMetadataSha = '5eae259446e85373f5d771056aa7ef16f0fc6771';
 
 function extractStepRun(name: string): string {
   const lines = workflow.split('\n');
@@ -389,7 +389,7 @@ describe('security summary workflow boundary', () => {
     );
     const runtimePackage = readFileSync(join(sandbox.workspace, 'package.json'), 'utf8');
     const runtimeMetadata: unknown = JSON.parse(runtimePackage);
-    expect(runtimeMetadata).toMatchObject({ packageManager: 'pnpm@12.26.0' });
+    expect(runtimeMetadata).toMatchObject({ packageManager: 'pnpm@12.28.0' });
     const helperPath = join(sandbox.runnerTemp, 'trusted-helper/scripts/security/osv-workflow.ts');
     expect(readFileSync(helperPath)).toEqual(
       execFileSync('git', [
