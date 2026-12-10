@@ -8,9 +8,9 @@ export function verifySetupSmoke(
   pnpmVersion?: string
 ): void {
   if (phase === 'compatibility') {
-    if (nodeVersion !== '22.23.5') throw new Error('Expected Node 22.23.5 compatibility runtime');
-  } else if (nodeVersion !== '24.22.3') {
-    throw new Error('Expected consumer-pinned Node 24.22.3 runtime');
+    if (nodeVersion !== '22.24.0') throw new Error('Expected Node 22.24.0 compatibility runtime');
+  } else if (nodeVersion !== '24.24.0') {
+    throw new Error('Expected consumer-pinned Node 24.24.0 runtime');
   }
 
   if (phase === 'prepared') {

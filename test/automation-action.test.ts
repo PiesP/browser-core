@@ -105,7 +105,7 @@ describe('central project setup action', () => {
   });
 
   it('requires the consumer smoke job alongside both existing runtime lanes', () => {
-    expect(ci).toContain("node-version: ['22.23.5', manifest]");
+    expect(ci).toContain("node-version: ['22.24.0', manifest]");
     expect(ci).toContain('needs: [quality, setup-smoke]');
     const smoke = ci.slice(ci.indexOf('  setup-smoke:'), ci.indexOf('  quality-gate:'));
     const bootstrap = smoke.slice(
