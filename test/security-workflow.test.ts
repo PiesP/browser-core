@@ -5,7 +5,7 @@ import workflow from '../.github/workflows/security.yaml?raw';
 import settings from '../.github/settings.yml?raw';
 
 const trustedSha = 'e80334d25dd4edb18703d63153ef7630daf4d04b';
-const runtimeMetadataSha = 'cbff040c314b73d3aa41aa3ae6f1c1daf0387857';
+const runtimeMetadataSha = '5eae259446e85373f5d771056aa7ef16f0fc6771';
 const helper = '"$RUNNER_TEMP/trusted-helper/scripts/security/osv-workflow.ts"';
 
 describe('security workflow', () => {
