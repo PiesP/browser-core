@@ -85,10 +85,9 @@ vp exec pnpm dlx --package=vite-plus@VERSION vp migrate --no-interactive --no-ag
 
 The repository's overrides also apply to the pinned migrator's dependency
 resolution. If they still force the previous toolchain into that graph, first
-align the reviewed CLI, managed alias, direct Vitest companions and exact peer
-allowances with the selected versions. Keep the existing supply-chain controls
-enabled during this bootstrap; a migrator peer failure does not justify a
-broader exception.
+align the reviewed CLI, managed alias and direct Vitest companions with the
+selected versions. Keep the existing supply-chain controls and strict peer
+validation enabled during this bootstrap.
 
 Review every migration finding and the complete manifest, catalog, override and
 lockfile diff. Retain compatibility aliases and align the direct upstream Vitest
@@ -100,15 +99,12 @@ Finish with the project's frozen install entry, `vp run verify`, the supported
 CI runtime matrix and affected consumer acceptance. For standalone Core, use
 `pnpm install --frozen-lockfile --no-runtime` from the Vite+-prepared shell. The standalone paired-updater recovery service is retired.
 
-The managed Vite alias reports the selected Vite+ version, while its package
-metadata records the bundled Vite version. Strict peer validation stays enabled.
-The only peer allowances match the exact `vitest` and `@vitest/mocker` versions
-in `pnpm-workspace.yaml` requesting that exact alias version; their declared Vite 8
-ranges include the bundled implementation. Recheck these exact callers, the
-alias and the bundled Vite against their original peer ranges on every update.
-Do not widen these entries or add `allowAny`. Validate dependency resolution
-with a non-frozen lockfile calculation as well as the clean frozen install;
-the latter alone can reuse an unchecked migration lockfile.
+Record the Vite+ CLI version, the managed Vite alias package version and the
+bundled Vite runtime version separately. Check the alias against the declared
+Vite peer ranges of Vitest and its companion packages. Keep strict peer
+validation enabled and preserve the reviewed peer policy. Validate dependency
+resolution with a non-frozen lockfile calculation as well as a clean frozen
+install.
 If the migrator generated relaxed policy, retain that attempt separately, restore
 the reviewed controls and resolve a new lockfile without reusing its installed
 graph. Check the complete resolved graph's publication times and integrity,
