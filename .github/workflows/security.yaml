@@ -123,7 +123,7 @@ jobs:
 
       - name: Setup trusted Node runtime without dependencies
         # The reviewed Action reads runtime pins from the selected scan ref.
-        uses: PiesP/browser-core/automation/actions/setup-project@38cd1cb18c9c37e57e8b53a98e811450bb1a18fc
+        uses: PiesP/browser-core/automation/actions/setup-project@5cbbf208035f4e771725d37f43bfdc73c3d7043e
         with:
           install-dependencies: 'false'
 
@@ -245,13 +245,13 @@ jobs:
       - name: Checkout trusted runtime metadata
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          ref: 5eae259446e85373f5d771056aa7ef16f0fc6771
+          ref: ffa657df0ce6e469a46feb156cbd28e818221f2f
           fetch-depth: 0
           persist-credentials: false
 
       - name: Setup trusted Node runtime without dependencies
         # The trusted checkout supplies Vite+ pins; the helper remains at its separate immutable SHA.
-        uses: PiesP/browser-core/automation/actions/setup-project@38cd1cb18c9c37e57e8b53a98e811450bb1a18fc
+        uses: PiesP/browser-core/automation/actions/setup-project@5cbbf208035f4e771725d37f43bfdc73c3d7043e
         with:
           install-dependencies: 'false'
 
