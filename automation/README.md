@@ -385,10 +385,11 @@ with the same private helper. The full job fetches the immutable commit while
 keeping its event checkout as the scan target and runtime metadata source; its
 reviewed setup Action does not install dependencies. The always-running summary job
 checks out reviewed runtime metadata at
-`5eae259446e85373f5d771056aa7ef16f0fc6771` with full history for its
-`.node-version`, Vite+ catalog and package manager pins, then uses the reviewed
-`setup-project` Action at `38cd1cb18c9c37e57e8b53a98e811450bb1a18fc`
-without installing dependencies. Its executable helper still comes only from
+`ffa657df0ce6e469a46feb156cbd28e818221f2f` with full history for its
+`.node-version`, Vite+ catalog and package manager pins. The full scan and
+summary both use `setup-project` at
+`5cbbf208035f4e771725d37f43bfdc73c3d7043e` without installing dependencies.
+The executable helper still comes only from
 `e80334d25dd4edb18703d63153ef7630daf4d04b`; that older commit has no
 Vite+ catalog. Missing trusted blobs
 fail the job without a candidate fallback. The minimal parser rejects non-finite

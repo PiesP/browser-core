@@ -5,7 +5,7 @@ import workflow from '../.github/workflows/security.yaml?raw';
 import settings from '../.github/settings.yml?raw';
 
 const trustedSha = 'e80334d25dd4edb18703d63153ef7630daf4d04b';
-const runtimeMetadataSha = '5eae259446e85373f5d771056aa7ef16f0fc6771';
+const runtimeMetadataSha = 'ffa657df0ce6e469a46feb156cbd28e818221f2f';
 const helper = '"$RUNNER_TEMP/trusted-helper/scripts/security/osv-workflow.ts"';
 
 describe('security workflow', () => {
@@ -105,7 +105,7 @@ describe('security workflow', () => {
     expect(workflow.split(setup)).toHaveLength(2);
     expect(
       workflow.split(
-        'uses: PiesP/browser-core/automation/actions/setup-project@38cd1cb18c9c37e57e8b53a98e811450bb1a18fc'
+        'uses: PiesP/browser-core/automation/actions/setup-project@5cbbf208035f4e771725d37f43bfdc73c3d7043e'
       )
     ).toHaveLength(3);
     expect(workflow).not.toContain('setup-project@56b04f7b0594aff593fa135a69777cc172d7704a');
