@@ -80,6 +80,7 @@ function createSandbox(): Sandbox {
     '-C',
     workspace,
     'commit',
+    '--no-gpg-sign',
     '--quiet',
     '-m',
     'test: collide with helper filename',
