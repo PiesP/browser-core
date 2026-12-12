@@ -23,7 +23,7 @@ beforeEach(() => {
   git('init', '--quiet', '--initial-branch=codex/fixture');
   git('config', 'user.name', 'Fixture');
   git('config', 'user.email', 'fixture@example.invalid');
-  git('commit', '--quiet', '--allow-empty', '-m', 'fixture');
+  git('commit', '--no-gpg-sign', '--quiet', '--allow-empty', '-m', 'fixture');
 });
 afterEach(() => rmSync(fixture, { recursive: true, force: true }));
 

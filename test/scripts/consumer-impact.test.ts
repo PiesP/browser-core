@@ -33,7 +33,7 @@ function write(repository: string, path: string, content: string): void {
 
 function commit(repository: string): string {
   git(repository, 'add', '-A');
-  git(repository, 'commit', '-qm', 'fixture');
+  git(repository, 'commit', '--no-gpg-sign', '-qm', 'fixture');
   return git(repository, 'rev-parse', 'HEAD');
 }
 
