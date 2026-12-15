@@ -1,0 +1,5 @@
+name: Report runner Node
+description: Record the interpreter executing this JavaScript Action independently of PATH
+runs:
+  using: node24
+  main: index.mjs
