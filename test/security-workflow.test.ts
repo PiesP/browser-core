@@ -34,6 +34,22 @@ describe('security workflow', () => {
     return lines.slice(start, end).join('\n');
   }
 
+  it('checks every policy digest before scanning only local files with stable rule IDs', () => {
+    const [prepare, scan] = extractStep('Run Semgrep scan').split('semgrep scan');
+    const packs = ['typescript', 'javascript', 'security-audit', 'secrets'];
+    expect(prepare).toContain('set -euo pipefail');
+    expect(prepare).toContain('sha256sum -c -');
+    expect(
+      Array.from(prepare?.matchAll(/^\s*fetch_policy (\S+) [a-f0-9]{64}$/gm) ?? [], (m) => m[1])
+    ).toEqual(packs);
+    expect(scan).toContain('--no-rewrite-rule-ids');
+    expect(scan?.match(/--config\S*/g)).toEqual(
+      packs.map((pack) => `--config="$policy_dir/${pack}.yml"`)
+    );
+    expect(scan).toContain('--error');
+    expect(scan).toContain('--sarif');
+  });
+
   it('runs full security scans after changes land on master', () => {
     expect(workflow).toContain('push:\n    branches: [master]');
     expect(workflow).toContain(
