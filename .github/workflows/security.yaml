@@ -214,11 +214,26 @@ jobs:
       - name: Run Semgrep scan
         run: |
           set -euo pipefail
+          policy_dir=$(mktemp -d)
+          trap 'rm -rf "$policy_dir"' EXIT
+          fetch_policy() {
+            curl --fail --silent --show-error --location --proto '=https' --retry 2 \
+              "https://semgrep.dev/c/p/$1" --output "$policy_dir/$1.yml"
+            printf '%s  %s\n' "$2" "$policy_dir/$1.yml" | sha256sum -c -
+          }
+
+          # Review rule changes before refreshing these hashes. The JS and TS packs currently match.
+          fetch_policy typescript 745b13761f38588a36695be1da76b251369d4f6f61c22122a21e4386eae46b90
+          fetch_policy javascript 745b13761f38588a36695be1da76b251369d4f6f61c22122a21e4386eae46b90
+          fetch_policy security-audit ad8026f1e25f3150466cd2c1c0097dac8e0c099c5118d7dcd0eed28cbc0e4bcf
+          fetch_policy secrets 64bc763d47a751a9950705cad60c4d840e598409700b2f01ab0fb249f51a880c
+
           semgrep scan \
-            --config=p/typescript \
-            --config=p/javascript \
-            --config=p/security-audit \
-            --config=p/secrets \
+            --no-rewrite-rule-ids \
+            --config="$policy_dir/typescript.yml" \
+            --config="$policy_dir/javascript.yml" \
+            --config="$policy_dir/security-audit.yml" \
+            --config="$policy_dir/secrets.yml" \
             --error \
             --sarif \
             --output=semgrep.sarif \
