@@ -104,7 +104,7 @@ jobs:
           path: .setup-action
           persist-credentials: false
       - name: Select the checked-out provider runtime before preparing the fixture
-        uses: voidzero-dev/setup-vp@18364cd6654b7cbd8e66ce9e864c858e19681f28 # v1.23.1
+        uses: voidzero-dev/setup-vp@f73b5bad028718b08aaee25279c97aecd73644b3 # v1.23.2
         with:
           version-file: .setup-action/pnpm-workspace.yaml
           node-version-file: .setup-action/.node-version

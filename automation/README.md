@@ -137,7 +137,7 @@ commit SHA:
 
 The shared composite Action validates an exact consumer `.node-version` and
 default-catalog `vite-plus` version, then
-uses [setup-vp v1.23.1](https://github.com/voidzero-dev/setup-vp/blob/18364cd6654b7cbd8e66ce9e864c858e19681f28/action.yml)
+uses [setup-vp v1.23.2](https://github.com/voidzero-dev/setup-vp/blob/f73b5bad028718b08aaee25279c97aecd73644b3/action.yml)
 to install the catalog-selected Vite+, Node and pnpm version from the consumer's
 `packageManager`. It disables both dependency and toolchain caches. By default,
 it runs `vp install --frozen-lockfile -- --no-runtime`; pnpm still enforces the
