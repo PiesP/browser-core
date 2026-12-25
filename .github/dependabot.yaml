@@ -1,13 +1,12 @@
 version: 2
 updates:
-  # Review routine versions weekly. Handle advisories or compatibility blockers
+  # Check versions every day. Handle advisories or compatibility blockers
   # promptly through normal review and validation; retain the existing age waiver policy.
   - package-ecosystem: 'npm'
     directory: '/'
     schedule:
-      interval: 'weekly'
-      day: 'monday'
-      time: '09:00'
+      interval: 'cron'
+      cronjob: '0 9 * * *'
       timezone: 'Asia/Seoul'
     # Keep only a short supply-chain cooling window for these fast-moving consumers.
     cooldown:
@@ -63,9 +62,8 @@ updates:
       - '/'
       - '/automation/actions/setup-project'
     schedule:
-      interval: 'weekly'
-      day: 'monday'
-      time: '09:00'
+      interval: 'cron'
+      cronjob: '0 9 * * *'
       timezone: 'Asia/Seoul'
     # Keep only a short supply-chain cooling window for these fast-moving consumers.
     cooldown:
