@@ -107,7 +107,8 @@ for configuration, dependency updates and runtime ownership.
 Reusable consumer CI setup is documented separately in
 [`automation/README.md`](./automation/README.md).
 
-This project is developed with assistance from AI tools.
+One maintainer develops this project with AI assistance. External pull requests
+and patches are not accepted.
 
 ## License
 
@@ -122,4 +123,4 @@ in that snapshot, retain their own licenses and copyright notices.
 ## Links
 
 - [Security policy](./.github/SECURITY.md)
-- [Issues](https://github.com/PiesP/browser-core/issues)
+- [Bug reports and feature requests](https://github.com/PiesP/browser-core/issues)

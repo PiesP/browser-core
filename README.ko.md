@@ -41,8 +41,7 @@ await sleep(100);
 
 ## 개발
 
-See the [architecture and resource ownership policy](./README.md#architecture-and-resource-ownership)
-for the maintained English contributor contract.
+개발 기준은 [아키텍처와 리소스 소유권](./README.md#architecture-and-resource-ownership) 문서(영문)를 참고하세요.
 
 Node.js 버전은 [`.node-version`](./.node-version), pnpm 버전은 [`package.json`](./package.json), Vite+ 버전은 [`pnpm-workspace.yaml`](./pnpm-workspace.yaml)에 정의되어 있습니다.
 
@@ -56,10 +55,11 @@ vp run verify
 소비자 저장소에서 재사용하는 CI 설정은
 [`automation/README.md`](./automation/README.md)에 별도로 설명되어 있습니다.
 
-이 프로젝트는 AI 도구의 도움을 받아 개발합니다.
+개발자 한 명이 AI의 도움을 받아 이 프로젝트를 관리합니다.
+외부 풀 리퀘스트와 패치 파일은 받지 않습니다.
 
 ## 링크
 
 - [보안 정책](./.github/SECURITY.md)
-- [이슈](https://github.com/PiesP/browser-core/issues)
+- [버그 신고 및 기능 요청](https://github.com/PiesP/browser-core/issues)
 - [라이선스](./LICENSE)
