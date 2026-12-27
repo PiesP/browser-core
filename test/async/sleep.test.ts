@@ -1,48 +1,64 @@
-import { describe, expect, it } from 'vite-plus/test';
+import { describe, expect, it, vi } from 'vite-plus/test';
 import { sleep } from '../../src/async/sleep.js';
 
 describe('sleep', () => {
-  it('resolves immediately for zero ms', async () => {
-    const start = Date.now();
-    await sleep(0);
-    const elapsed = Date.now() - start;
-    expect(elapsed).toBeLessThan(50);
+  beforeEach(() => {
+    vi.useFakeTimers();
   });
 
-  it('resolves after approximately the specified delay', async () => {
-    const start = Date.now();
-    await sleep(100);
-    const elapsed = Date.now() - start;
-    expect(elapsed).toBeGreaterThanOrEqual(80); // allow some slop
-    expect(elapsed).toBeLessThan(200);
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
+  it('resolves immediately for zero ms without scheduling a timer', async () => {
+    const resolved = vi.fn();
+    void sleep(0).then(resolved);
+    await Promise.resolve();
+    expect(resolved).toHaveBeenCalledOnce();
+    expect(vi.getTimerCount()).toBe(0);
+  });
+
+  it('resolves at the requested delay and never earlier', async () => {
+    const resolved = vi.fn();
+    void sleep(100).then(resolved);
+    await vi.advanceTimersByTimeAsync(99);
+    expect(resolved).not.toHaveBeenCalled();
+    await vi.advanceTimersByTimeAsync(1);
+    expect(resolved).toHaveBeenCalledOnce();
+    expect(vi.getTimerCount()).toBe(0);
   });
 
   it('rejects immediately if signal is already aborted', async () => {
     const controller = new AbortController();
     controller.abort();
     await expect(sleep(100, controller.signal)).rejects.toThrow('aborted');
+    expect(vi.getTimerCount()).toBe(0);
   });
 
   it('rejects when signal is aborted mid-wait', async () => {
     const controller = new AbortController();
     const promise = sleep(500, controller.signal);
-    setTimeout(() => controller.abort(), 50);
-    await expect(promise).rejects.toThrow();
+    await vi.advanceTimersByTimeAsync(50);
+    expect(vi.getTimerCount()).toBe(1);
+    controller.abort();
+    await expect(promise).rejects.toBe(controller.signal.reason);
+    expect(vi.getTimerCount()).toBe(0);
   });
 
-  it('cleans up timeout on abort', async () => {
-    // Should not leak timers — verify that resolve after timeout
-    // doesn't cause unhandled rejection
+  it('clears an aborted timer without affecting the next sleep', async () => {
     const controller = new AbortController();
     const promise = sleep(200, controller.signal);
     controller.abort();
     await expect(promise).rejects.toThrow();
+    expect(vi.getTimerCount()).toBe(0);
 
-    // After abort, a second sleep with same signal should work
-    // (previous listener was cleaned up with { once: true })
-    const c2 = new AbortController();
-    const start = Date.now();
-    await sleep(50, c2.signal);
-    expect(Date.now() - start).toBeGreaterThanOrEqual(30);
+    const next = new AbortController();
+    const resolved = vi.fn();
+    void sleep(50, next.signal).then(resolved);
+    await vi.advanceTimersByTimeAsync(49);
+    expect(resolved).not.toHaveBeenCalled();
+    await vi.advanceTimersByTimeAsync(1);
+    expect(resolved).toHaveBeenCalledOnce();
+    expect(vi.getTimerCount()).toBe(0);
   });
 });
