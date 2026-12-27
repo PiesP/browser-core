@@ -144,7 +144,7 @@ it runs `vp install --frozen-lockfile -- --no-runtime`; pnpm still enforces the
 workspace's strict peers, engines, build approvals, release age and source
 policies. The Action accepts no executable commands, paths, references, URLs or
 secrets as inputs.
-Core's standalone contributor and quality workflows call the configured pnpm
+Core's standalone development and quality workflows call the configured pnpm
 shim directly with `--frozen-lockfile --no-runtime`. This forwards the frozen
 flags before the package manager inspects the checkout's lock.
 The workspace's `minimumReleaseAge: 1440` applies to pnpm dependency resolution

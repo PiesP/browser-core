@@ -42,8 +42,7 @@ await sleep(100);
 
 ## 開発
 
-See the [architecture and resource ownership policy](./README.md#architecture-and-resource-ownership)
-for the maintained English contributor contract.
+開発方針は[アーキテクチャとリソースの所有権](./README.md#architecture-and-resource-ownership)（英語）を参照してください。
 
 Node.js は [`.node-version`](./.node-version)、pnpm は [`package.json`](./package.json)、Vite+ は [`pnpm-workspace.yaml`](./pnpm-workspace.yaml) でバージョンを選択します。
 
@@ -57,10 +56,11 @@ vp run verify
 利用側リポジトリで再利用する CI 設定は
 [`automation/README.md`](./automation/README.md) に別途記載しています。
 
-このプロジェクトは AI ツールの支援を受けて開発されています。
+このプロジェクトは、1 人の開発者が AI を活用して保守しています。
+外部からのプルリクエストやパッチは受け付けていません。
 
 ## リンク
 
 - [セキュリティポリシー](./.github/SECURITY.md)
-- [Issues](https://github.com/PiesP/browser-core/issues)
+- [不具合の報告と機能の要望](https://github.com/PiesP/browser-core/issues)
 - [ライセンス](./LICENSE)
