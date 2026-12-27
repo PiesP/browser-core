@@ -336,6 +336,42 @@ policy before its target can be safely skipped.
 The CLI is also callable as
 `node automation/actions/consumer-impact/classify.ts packages/core BASE_SHA HEAD_SHA`.
 
+## Consumer workflow change classification
+
+Use `PiesP/browser-core/automation/actions/classify-changes` at a reviewed
+full SHA after full-history checkout and supported Node setup. The action
+needs no installed dependencies and runs the classifier in the consumer's
+checkout. Its only input, `profile`, selects a fixed classifier and output schema.
+
+| Profile     | Consumer classifier                       | Outputs                                                                                                                   |
+| ----------- | ----------------------------------------- | ------------------------------------------------------------------------------------------------------------------------- |
+| `converter` | `scripts/ci/classify-workflow-changes.ts` | `all`, `quality`, `unit`, `e2e`, `build`, `dependency`, `codeql`, `semgrep`, `semgrep_full`, `security_tools`             |
+| `overlay`   | `scripts/ci/classify-workflow-changes.ts` | `all`, `quality`, `unit`, `core`, `e2e`, `build`, `osv`, `semgrep`, `codeql_actions`, `codeql_javascript`, `pinned_tools` |
+| `gallery`   | `scripts/ci/classify-changes.ts`          | `quality`, `unit`, `e2e`, `build`, `osv`, `semgrep`, `codeql_actions`, `codeql_javascript`, `reason`                      |
+
+For pull requests and merge groups, the action reads the regular classifier
+blob from the event's exact base commit, runs it from a private runner temp
+directory, and removes that directory before publishing. A missing or
+unreadable base classifier enables every applicable gate, with
+`trusted-classifier-unavailable-full` as the gallery reason. Push, schedule,
+and manual dispatch use the checked-out classifier. Consumer classifiers own
+path selection and keep their existing GitHub event inputs. The converter
+compares the pull request merge tree using `GITHUB_SHA`. The overlay and
+gallery use the pull request head from `HEAD_SHA`.
+
+The action withholds `GITHUB_OUTPUT` from the consumer classifier and captures
+its stdout. Every profile key must appear once as a newline-terminated
+`key=value` pair. Each gate uses the literal string `true` or `false`. The
+gallery reason consists of lowercase alphanumeric segments separated by hyphens
+or underscores, including `workflow_dispatch-full` on a manual run.
+Classifier diagnostics are printed as escaped text. A nonzero classifier exit
+or invalid result fails the action without publishing outputs. The converter
+and overlay workflows select all gates on a failed routing step. The gallery
+workflows surface the action failure.
+
+`test/scripts/classify-changes.test.ts` exercises the composite launcher,
+classification from real disposable Git repositories, and rejected output.
+
 ## OSV result validation
 
 `automation/security/validate-osv.ts` is a dependency-free Node-direct CLI:
