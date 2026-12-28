@@ -260,7 +260,7 @@ jobs:
       - name: Checkout trusted runtime metadata
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          ref: ffa657df0ce6e469a46feb156cbd28e818221f2f
+          ref: 28423e7afdbe0c81adea215b9966a57cd3fa548c
           fetch-depth: 0
           persist-credentials: false
 
