@@ -424,7 +424,7 @@ checks out reviewed runtime metadata at
 `ffa657df0ce6e469a46feb156cbd28e818221f2f` with full history for its
 `.node-version`, Vite+ catalog and package manager pins. The full scan and
 summary both use `setup-project` at
-`5cbbf208035f4e771725d37f43bfdc73c3d7043e` without installing dependencies.
+`ad03538c7d1acb701ccb9a8019e99e2408fb2072` without installing dependencies.
 The executable helper still comes only from
 `e80334d25dd4edb18703d63153ef7630daf4d04b`; that older commit has no
 Vite+ catalog. Missing trusted blobs
