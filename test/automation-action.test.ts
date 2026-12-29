@@ -6,6 +6,8 @@ import action from '../automation/actions/setup-project/action.yaml?raw';
 import nodeVersion from '../.node-version?raw';
 import runtimePackageJson from '../package.json?raw';
 
+const setupVpReference = 'uses: voidzero-dev/setup-vp@4cbb64a53e7dfdd97c7d96a8ba859a70b38ed060';
+
 const runtimePackage = JSON.parse(runtimePackageJson) as {
   exports: Record<string, string>;
 };
@@ -41,9 +43,7 @@ function runtimeNotificationRunsFor(path: string): boolean {
 describe('central project setup action', () => {
   it('uses one immutable Vite+ setup owner with the consumer runtime pin', () => {
     expect(nodeVersion.trim()).toMatch(/^\d+\.\d+\.\d+$/);
-    expect(action).toContain(
-      'uses: voidzero-dev/setup-vp@f73b5bad028718b08aaee25279c97aecd73644b3'
-    );
+    expect(action).toContain(setupVpReference);
     expect(action).toContain('version-file: pnpm-workspace.yaml');
     expect(action).toContain('name: Validate the consumer Vite+ pin');
     expect(action).toContain('node-version-file: .node-version');
@@ -119,9 +119,7 @@ describe('central project setup action', () => {
     expect(smoke.indexOf('Select the checked-out provider runtime')).toBeLessThan(
       smoke.indexOf('node .setup-action/automation/scripts/prepare-setup-smoke.mjs')
     );
-    expect(bootstrap).toContain(
-      'uses: voidzero-dev/setup-vp@f73b5bad028718b08aaee25279c97aecd73644b3'
-    );
+    expect(bootstrap).toContain(setupVpReference);
     expect(bootstrap).toContain('version-file: .setup-action/pnpm-workspace.yaml');
     expect(bootstrap).toContain('node-version-file: .setup-action/.node-version');
     expect(bootstrap).toContain("run-install: 'false'");
