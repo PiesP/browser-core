@@ -60,7 +60,7 @@ export class LruMap<K, V> {
 
   /**
    * Store a value by key, promoting it and evicting the LRU entry
-   * if the max size is exceeded *after* insertion.
+   * before inserting a new key at capacity.
    *
    * @param key - The key
    * @param value - The value to store

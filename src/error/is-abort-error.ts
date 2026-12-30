@@ -1,3 +1,5 @@
+import { isDomException } from './abort-signal.js';
+
 export interface CancellationCheckOptions {
   /** Also check the error message for "cancelled" / "canceled" keywords. */
   checkMessage?: boolean;
@@ -27,7 +29,7 @@ export interface AbortErrorCheckOptions {
  * @returns True if the error is a DOMException AbortError (or TimeoutError)
  */
 export function isAbortError(error: unknown, options: AbortErrorCheckOptions = {}): boolean {
-  if (!(error instanceof DOMException)) return false;
+  if (!isDomException(error)) return false;
   if (error.name === 'AbortError') return true;
   if (options.checkTimeout && error.name === 'TimeoutError') return true;
   return false;
@@ -48,43 +50,36 @@ export function isCancellationError(
   error: unknown,
   options: CancellationCheckOptions = {}
 ): boolean {
-  // 1. Direct AbortError name
+  // Keep direct aborts allocation-free. An unreadable root name fails closed.
   try {
     if (
       typeof error === 'object' &&
       error !== null &&
       'name' in error &&
-      (error as { name: unknown }).name === 'AbortError'
-    ) {
+      error.name === 'AbortError'
+    )
       return true;
-    }
   } catch {
     return false;
   }
 
-  // 2. Cause chain — AbortError wrapped in one or more errors. A visited set
-  // prevents malformed cyclic cause objects from looping forever.
+  // Bound the cause chain even for getters that generate new errors.
   const MAX_CAUSE_DEPTH = 16;
   const visited = new Set<object>();
   let current: unknown = error;
-  let depth = 0;
-  while (typeof current === 'object' && current !== null && depth < MAX_CAUSE_DEPTH) {
-    depth += 1;
+  while (typeof current === 'object' && current !== null && visited.size < MAX_CAUSE_DEPTH) {
     if (visited.has(current)) break;
     visited.add(current);
-
     try {
-      if ('name' in current && (current as { name: unknown }).name === 'AbortError') {
-        return true;
-      }
+      if (current !== error && 'name' in current && current.name === 'AbortError') return true;
       if (!('cause' in current)) break;
-      current = (current as { cause: unknown }).cause;
+      current = current.cause;
     } catch {
       break;
     }
   }
 
-  // 3. Optional message keyword check
+  // Optional message keyword check
   if (options.checkMessage) {
     try {
       const message =

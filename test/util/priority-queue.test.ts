@@ -2,6 +2,20 @@ import { describe, expect, it } from 'vite-plus/test';
 import { PriorityBucketQueue } from '../../src/util/priority-queue.js';
 
 describe('PriorityBucketQueue', () => {
+  it('releases consumed slots before compaction without filtering live undefined items', () => {
+    const queue = new PriorityBucketQueue<object | undefined>();
+    const first = {};
+    const last = {};
+    queue.enqueue(first, 1).enqueue(undefined, 1).enqueue(last, 1);
+    expect(queue.dequeue()).toBe(first);
+    // Inspect storage directly so the test does not depend on GC timing.
+    expect(queue['_buckets'].get(1)?.items).not.toContain(first);
+    const seen: (object | undefined)[] = [];
+    queue.forEach((item) => seen.push(item));
+    expect(seen).toEqual([undefined, last]);
+    expect(queue.size).toBe(2);
+  });
+
   it('enqueues and dequeues in priority order', () => {
     const queue = new PriorityBucketQueue<string>();
     queue.enqueue('low', 3);

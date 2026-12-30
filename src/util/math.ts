@@ -6,7 +6,7 @@
  *
  * @param current - The current value (numerator)
  * @param total - The total value (denominator)
- * @returns Percentage as a number (0–100)
+ * @returns Unclamped percentage, which can be negative or exceed 100
  */
 export function computePercentage(current: number, total: number): number {
   if (total <= 0) return 0;

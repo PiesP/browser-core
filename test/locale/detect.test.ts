@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vite-plus/test';
+import { afterEach, describe, expect, it, vi } from 'vite-plus/test';
 import { detectLocale, normalizeLocale } from '../../src/locale/detect';
 
 describe('normalizeLocale', () => {
@@ -54,6 +54,48 @@ describe('normalizeLocale', () => {
 });
 
 describe('detectLocale', () => {
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
+
+  it('uses the same fallback after an unsupported list for globals and injected values', () => {
+    vi.stubGlobal('navigator', { languages: ['fr'], language: 'ko-KR' });
+    expect(detectLocale()).toBe('ko');
+    expect(detectLocale({ languages: ['fr'], singleLanguage: 'ko-KR' })).toBe('ko');
+    expect(detectLocale({ languages: ['fr'], defaultLocale: 'es' })).toBe('es');
+  });
+
+  it('continues to the next source when a browser API throws', () => {
+    vi.stubGlobal('chrome', {
+      i18n: {
+        getUILanguage() {
+          throw new Error('unavailable');
+        },
+      },
+    });
+    vi.stubGlobal('navigator', { languages: ['ja'], language: 'ko' });
+    expect(detectLocale()).toBe('ja');
+    vi.stubGlobal('navigator', {
+      get languages(): never {
+        throw new Error('unavailable');
+      },
+      language: 'ko',
+    });
+    expect(detectLocale()).toBe('ko');
+  });
+
+  it('does not read lower priority sources after a match', () => {
+    const read = vi.fn();
+    vi.stubGlobal('chrome', { i18n: { getUILanguage: () => 'es' } });
+    vi.stubGlobal('navigator', {
+      get languages() {
+        return read();
+      },
+    });
+    expect(detectLocale()).toBe('es');
+    expect(read).not.toHaveBeenCalled();
+  });
+
   it('uses platformUI language first', () => {
     const result = detectLocale({
       platformUILanguage: 'ko',

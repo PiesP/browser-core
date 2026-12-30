@@ -21,7 +21,7 @@
  * ```
  */
 interface PriorityBucket<T> {
-  items: T[];
+  items: (T | undefined)[];
   head: number;
 }
 
@@ -90,6 +90,8 @@ export class PriorityBucketQueue<T> {
     }
 
     const item = bucket.items[bucket.head];
+    // Release dequeued objects even when a live bucket stays below the compaction threshold.
+    bucket.items[bucket.head] = undefined;
     bucket.head++;
     this._count--;
 
@@ -139,7 +141,8 @@ export class PriorityBucketQueue<T> {
       .sort(([priorityA], [priorityB]) => priorityA - priorityB)
       .map(([priority, bucket]) => ({
         priority,
-        items: bucket.items.slice(bucket.head),
+        // Only consumed slots before head have been cleared.
+        items: bucket.items.slice(bucket.head) as T[],
       }));
 
     for (const { priority, items } of snapshot) {

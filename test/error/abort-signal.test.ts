@@ -59,6 +59,24 @@ describe('getUserCancelledAbortErrorFromSignal', () => {
 });
 
 describe('getAbortReasonOrAbortErrorFromSignal', () => {
+  it('keeps a revoked proxy as the cause without inspecting its prototype again', () => {
+    const { proxy, revoke } = Proxy.revocable({}, {});
+    const signal = AbortSignal.abort(proxy);
+    revoke();
+    const result = getAbortReasonOrAbortErrorFromSignal(signal);
+    expect(result.name).toBe('AbortError');
+    expect((result as DOMException & { cause?: unknown }).cause === proxy).toBe(true);
+    expect(getUserCancelledAbortErrorFromSignal(signal)).toBeNull();
+  });
+
+  it('preserves an unprintable reason as the abort cause', () => {
+    const reason: object = Object.create(null);
+    const result = getAbortReasonOrAbortErrorFromSignal(AbortSignal.abort(reason));
+    expect(result.name).toBe('AbortError');
+    expect(result.message).toBe('Unknown error');
+    expect((result as DOMException & { cause?: unknown }).cause).toBe(reason);
+  });
+
   it('returns a new AbortError when signal is not aborted', () => {
     const controller = new AbortController();
     const result = getAbortReasonOrAbortErrorFromSignal(controller.signal);

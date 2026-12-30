@@ -1,3 +1,14 @@
+import { stringifyError } from './get-error-message.js';
+
+// Abort reasons can include a revoked proxy whose prototype is no longer readable.
+export function isDomException(reason: unknown): reason is DOMException {
+  try {
+    return reason instanceof DOMException;
+  } catch {
+    return false;
+  }
+}
+
 /** Canonical message used for user-initiated cancellation. */
 export const USER_CANCELLED_ABORT_MESSAGE = 'The operation was aborted by the user.' as const;
 
@@ -30,7 +41,7 @@ export function createUserCancelledAbortError(cause?: unknown): DOMException {
  */
 export function isUserCancelledAbortError(reason: unknown): reason is DOMException {
   return (
-    reason instanceof DOMException &&
+    isDomException(reason) &&
     reason.name === 'AbortError' &&
     reason.message === USER_CANCELLED_ABORT_MESSAGE
   );
@@ -64,14 +75,9 @@ export function getUserCancelledAbortErrorFromSignal(signal: AbortSignal): DOMEx
  */
 export function getAbortReasonOrAbortErrorFromSignal(signal: AbortSignal): DOMException {
   if (signal.aborted) {
-    if (signal.reason instanceof DOMException) {
-      return signal.reason;
-    }
-    // Wrap non-DOMException reasons
-    return createAbortError(
-      signal.reason !== undefined ? String(signal.reason) : 'The operation was aborted.',
-      signal.reason
-    );
+    const reason: unknown = signal.reason;
+    if (isDomException(reason)) return reason;
+    return createAbortError(reason === undefined ? undefined : stringifyError(reason), reason);
   }
   return createAbortError();
 }

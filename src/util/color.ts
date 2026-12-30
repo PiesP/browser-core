@@ -20,7 +20,7 @@ type HexColor = `#${string}`;
  * Parse a CSS color string into an RGBA tuple.
  *
  * Supports:
- * - Hex: `#rgb`, `#rrggbb`, `#rrggbbaa`
+ * - Hex: `#rgb`, `#rgba`, `#rrggbb`, `#rrggbbaa`
  * - `rgb(r, g, b)` / `rgba(r, g, b, a)`
  * - Named colors (subset of CSS named colors)
  *
@@ -44,12 +44,13 @@ export function parseAnyColor(color: string): RgbaTuple | null {
     return [0, 0, 0, 1];
   }
 
-  if (trimmed.toLowerCase() === 'transparent') {
+  const name = trimmed.toLowerCase();
+  if (name === 'transparent') {
     return [0, 0, 0, 0];
   }
 
   // Named colors
-  const named = NAMED_COLORS[trimmed.toLowerCase()];
+  const named = Object.hasOwn(NAMED_COLORS, name) ? NAMED_COLORS[name] : undefined;
   if (named) {
     return [named[0], named[1], named[2], 1];
   }

@@ -2,6 +2,17 @@ import { describe, expect, it } from 'vite-plus/test';
 import { parseAnyColor } from '../../src/util/color.js';
 
 describe('parseAnyColor', () => {
+  it.each(['constructor', '__proto__', 'CONSTRUCTOR'])(
+    'ignores inherited color name %s',
+    (color) => {
+      expect(parseAnyColor(color)).toEqual([0, 0, 0, 1]);
+    }
+  );
+
+  it('still recognizes mixed-case named colors', () => {
+    expect(parseAnyColor(' ReD ')).toEqual([255, 0, 0, 1]);
+  });
+
   it('parses transparent as fully transparent black', () => {
     expect(parseAnyColor('transparent')).toEqual([0, 0, 0, 0]);
   });
