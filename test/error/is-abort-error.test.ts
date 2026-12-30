@@ -57,6 +57,29 @@ describe('isAbortError', () => {
 });
 
 describe('isCancellationError', () => {
+  it('does not infer cancellation from the message when the root name is unreadable', () => {
+    const error = {
+      get name(): never {
+        throw new Error('unavailable');
+      },
+      message: 'cancelled',
+    };
+    expect(isCancellationError(error, { checkMessage: true })).toBe(false);
+  });
+
+  it('reads the root name once before following its cause', () => {
+    let reads = 0;
+    const error = {
+      get name() {
+        reads++;
+        return 'Error';
+      },
+      cause: { name: 'AbortError' },
+    };
+    expect(isCancellationError(error)).toBe(true);
+    expect(reads).toBe(1);
+  });
+
   it('detects DOMException with AbortError name', () => {
     expect(isCancellationError(new DOMException('aborted', 'AbortError'))).toBe(true);
   });

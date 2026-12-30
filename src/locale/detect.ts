@@ -71,6 +71,15 @@ export function normalizeLocale(code: string): Locale | null {
   return null;
 }
 
+// An unavailable extension API must not mask the remaining browser preferences.
+function readSource<T>(read: () => T): T | undefined {
+  try {
+    return read();
+  } catch {
+    return undefined;
+  }
+}
+
 /**
  * Detect the best-supported locale from the browser environment.
  *
@@ -87,58 +96,28 @@ export function detectLocale(options: DetectOptions = {}): Locale {
     Object.prototype.hasOwnProperty.call(options, 'languages') ||
     Object.prototype.hasOwnProperty.call(options, 'singleLanguage');
 
-  // 1. Platform-provided UI language (extension context only)
-  if (options.platformUILanguage) {
-    const normalized = normalizeLocale(options.platformUILanguage);
+  const platform = hasInjectedLanguageSource
+    ? options.platformUILanguage
+    : readSource(() =>
+        typeof chrome === 'undefined' ? undefined : chrome.i18n?.getUILanguage?.()
+      );
+  const uiLocale = platform && normalizeLocale(platform);
+  if (uiLocale) return uiLocale;
+
+  const languages = hasInjectedLanguageSource
+    ? options.languages
+    : readSource(() => globalThis.navigator?.languages);
+  for (const language of languages ?? []) {
+    const normalized = normalizeLocale(language);
     if (normalized) return normalized;
   }
 
-  // 2. navigator.languages[] (user preference order)
-  const navLanguages = options.languages;
-  if (navLanguages && navLanguages.length > 0) {
-    for (const lang of navLanguages) {
-      if (!lang) continue;
-      const normalized = normalizeLocale(lang);
-      if (normalized) return normalized;
-    }
-  }
-
-  // 3. Single-language fallback
-  const single = options.singleLanguage;
-  if (single) {
-    const normalized = normalizeLocale(single);
-    if (normalized) return normalized;
-  }
-
-  // 4. When no language source was injected, try reading from globals.
-  if (!hasInjectedLanguageSource && typeof navigator !== 'undefined') {
-    try {
-      const chromeGlobal =
-        typeof chrome !== 'undefined'
-          ? (chrome as { i18n?: { getUILanguage?: () => string } })
-          : undefined;
-      const uiLang = chromeGlobal?.i18n?.getUILanguage?.() ?? undefined;
-      if (uiLang) {
-        const normalized = normalizeLocale(uiLang);
-        if (normalized) return normalized;
-      }
-
-      const navLangs = navigator.languages as readonly string[] | undefined;
-      const browserLangs = navLangs ?? (navigator.language ? [navigator.language] : []);
-      for (const lang of browserLangs) {
-        if (!lang) continue;
-        const normalized = normalizeLocale(lang);
-        if (normalized) return normalized;
-      }
-      // If navigator.languages was an empty array, fall back to navigator.language
-      if (navLangs && navLangs.length === 0 && navigator.language) {
-        const normalized = normalizeLocale(navigator.language);
-        if (normalized) return normalized;
-      }
-    } catch {
-      // navigator or chrome may be unavailable (SSR, Workers)
-    }
-  }
-
-  return normalizeLocale(options.defaultLocale ?? DEFAULT_LOCALE) ?? DEFAULT_LOCALE;
+  const single = hasInjectedLanguageSource
+    ? options.singleLanguage
+    : readSource(() => globalThis.navigator?.language);
+  return (
+    (single && normalizeLocale(single)) ||
+    normalizeLocale(options.defaultLocale ?? DEFAULT_LOCALE) ||
+    DEFAULT_LOCALE
+  );
 }

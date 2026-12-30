@@ -1,3 +1,5 @@
+import { waitAbortError } from './wait-abort-error.js';
+
 /**
  * Wraps a promise with a timeout. If the promise does not settle within `ms`
  * milliseconds, the returned promise rejects with a TimeoutError DOMException.
@@ -62,7 +64,7 @@ export function withTimeout<T>(
 
     if (signal?.aborted) {
       outcomeOwned = true;
-      reject(createAbortError(signal, message));
+      reject(waitAbortError(signal, message));
       return;
     }
 
@@ -71,7 +73,7 @@ export function withTimeout<T>(
         if (outcomeOwned) return;
         outcomeOwned = true;
         cleanup();
-        reject(createAbortError(signal, message));
+        reject(waitAbortError(signal, message));
       };
       signal.addEventListener('abort', abortHandler, { once: true });
     }
@@ -102,10 +104,4 @@ export function withTimeout<T>(
       );
     }, ms);
   });
-}
-
-function createAbortError(signal: AbortSignal, message: string | undefined): DOMException {
-  return signal.reason instanceof DOMException
-    ? signal.reason
-    : new DOMException(message ?? 'The operation was aborted.', 'AbortError');
 }

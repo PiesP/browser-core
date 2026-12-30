@@ -13,7 +13,7 @@ export function isRecord(value: unknown): value is Record<string, unknown> {
  * Type guard: returns `true` when `element` is an `HTMLElement`.
  *
  * Works in browser environments where `HTMLElement` is available;
- * handles cross-realm (iframe) elements via `instanceof` checks.
+ * checks cross-realm (iframe) elements with the native `title` getter.
  *
  * @param element - Value to check
  * @returns `true` if the value is an HTMLElement

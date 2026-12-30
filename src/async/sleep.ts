@@ -1,3 +1,5 @@
+import { waitAbortError } from './wait-abort-error.js';
+
 /**
  * Returns a promise that resolves after `ms` milliseconds.
  *
@@ -9,41 +11,18 @@
  * @returns Promise that resolves after the delay or rejects on abort
  */
 export function sleep(ms: number, signal?: AbortSignal): Promise<void> {
-  // Fast path: immediate resolution
-  if (ms <= 0) {
-    if (signal?.aborted) {
-      return Promise.reject(
-        signal.reason instanceof DOMException
-          ? signal.reason
-          : new DOMException('The operation was aborted.', 'AbortError')
-      );
-    }
-    return Promise.resolve();
-  }
+  if (signal?.aborted) return Promise.reject(waitAbortError(signal));
+  if (ms <= 0) return Promise.resolve();
 
   return new Promise<void>((resolve, reject) => {
-    // Already aborted — reject immediately
-    if (signal?.aborted) {
-      reject(
-        signal.reason instanceof DOMException
-          ? signal.reason
-          : new DOMException('The operation was aborted.', 'AbortError')
-      );
-      return;
-    }
-
-    const timeoutId: ReturnType<typeof setTimeout> = setTimeout(() => {
+    const timeoutId = setTimeout(() => {
       signal?.removeEventListener('abort', handleAbort);
       resolve();
     }, ms);
 
     const handleAbort = (): void => {
       clearTimeout(timeoutId);
-      reject(
-        signal?.reason instanceof DOMException
-          ? signal.reason
-          : new DOMException('The operation was aborted.', 'AbortError')
-      );
+      reject(waitAbortError(signal));
     };
 
     signal?.addEventListener('abort', handleAbort, { once: true });

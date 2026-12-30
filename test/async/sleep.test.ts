@@ -2,6 +2,26 @@ import { describe, expect, it, vi } from 'vite-plus/test';
 import { sleep } from '../../src/async/sleep.js';
 
 describe('sleep', () => {
+  it('rejects pre-aborted and pending waits even when the reason is a revoked proxy', async () => {
+    const { proxy, revoke } = Proxy.revocable({}, {});
+    const controller = new AbortController();
+    const pending = sleep(100, controller.signal);
+    revoke();
+    controller.abort(proxy);
+    await expect(pending).rejects.toMatchObject({ name: 'AbortError' });
+    await expect(sleep(100, controller.signal)).rejects.toMatchObject({ name: 'AbortError' });
+    expect(vi.getTimerCount()).toBe(0);
+  });
+
+  it.each([0, 10])('honors a pre-abort even for delay %i', async (delay) => {
+    const reason = new DOMException('deadline', 'TimeoutError');
+    await expect(sleep(delay, AbortSignal.abort(reason))).rejects.toBe(reason);
+    await expect(sleep(delay, AbortSignal.abort('cancel'))).rejects.toMatchObject({
+      name: 'AbortError',
+    });
+    expect(vi.getTimerCount()).toBe(0);
+  });
+
   beforeEach(() => {
     vi.useFakeTimers();
   });

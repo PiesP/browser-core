@@ -14,7 +14,7 @@ function getErrorProperty(error: object, key: string, allowEmpty = false): strin
 }
 
 /** Convert an arbitrary thrown value without allowing coercion hooks to throw. */
-function stringifyError(error: unknown): string {
+export function stringifyError(error: unknown): string {
   try {
     return String(error);
   } catch {
