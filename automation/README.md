@@ -421,7 +421,7 @@ with the same private helper. The full job fetches the immutable commit while
 keeping its event checkout as the scan target and runtime metadata source; its
 reviewed setup Action does not install dependencies. The always-running summary job
 checks out reviewed runtime metadata at
-`28423e7afdbe0c81adea215b9966a57cd3fa548c` with full history for its
+`35c4f0d86fcf5088aaf6f55e886820bb8994bd17` with full history for its
 `.node-version`, Vite+ catalog and package manager pins. The full scan and
 summary both use `setup-project` at
 `9d2cf4215fdec2f8938e47b967a66e9e42478703` without installing dependencies.

@@ -29,7 +29,7 @@ type Sandbox = {
 const sandboxes: string[] = [];
 const repositoryRoot = resolve(import.meta.dirname, '../..');
 const trustedSha = 'e80334d25dd4edb18703d63153ef7630daf4d04b';
-const runtimeMetadataSha = '28423e7afdbe0c81adea215b9966a57cd3fa548c';
+const runtimeMetadataSha = '35c4f0d86fcf5088aaf6f55e886820bb8994bd17';
 
 function extractStepRun(name: string): string {
   const lines = workflow.split('\n');
@@ -390,7 +390,7 @@ describe('security summary workflow boundary', () => {
     expect(catalog).toContain('  vite: npm:@voidzero-dev/vite-plus-core@8.4.5000');
     const runtimePackage = readFileSync(join(sandbox.workspace, 'package.json'), 'utf8');
     const runtimeMetadata: unknown = JSON.parse(runtimePackage);
-    expect(runtimeMetadata).toMatchObject({ packageManager: 'pnpm@12.30.1' });
+    expect(runtimeMetadata).toMatchObject({ packageManager: 'pnpm@12.31.0' });
     const helperPath = join(sandbox.runnerTemp, 'trusted-helper/scripts/security/osv-workflow.ts');
     expect(readFileSync(helperPath)).toEqual(
       execFileSync('git', [
